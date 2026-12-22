@@ -1,134 +1,134 @@
 # Dream Achiever — Backend
 
-미래의 목표를 향한 오늘의 기록을 돕는 앱의 백엔드. FastAPI 기반.
+The backend for an app that helps you record today on the way to your future goals. Built with FastAPI.
 
-## 핵심 기능
+## Core Features
 
-- ✅ 미래 목표 작성·관리 (Goal CRUD)
-- ✅ 오늘의 감정/행동 기록 (DailyRecord CRUD)
-- ✅ 과거 vs 현재 비교 분석 (기간 비교 + 자동 인사이트)
-- ✅ 목표 달성률 시각화용 시계열 데이터 제공
-- ✅ Gemini API 친구 챗봇 — 최근 7일 기록을 컨텍스트로 자동 주입
-- ✅ 성장 요약 (연속 기록일 streak, 자주 한 행동 등)
+- ✅ Create and manage future goals (Goal CRUD)
+- ✅ Record today's emotions and behaviors (DailyRecord CRUD)
+- ✅ Past vs. present comparison analysis (period comparison + automatic insights)
+- ✅ Time-series data for goal achievement visualization
+- ✅ Gemini API friend chatbot — automatically injects the last 7 days of records as context
+- ✅ Growth summary (recording streak, most frequent behaviors, etc.)
 
-## 스택
+## Stack
 
-- **FastAPI** — 비동기 + 자동 OpenAPI 문서
+- **FastAPI** — async + automatic OpenAPI docs
 - **SQLAlchemy 2.0** — ORM
-- **SQLite** (dev) / Postgres (prod 권장)
+- **SQLite** (dev) / Postgres (recommended for prod)
 - **JWT** — `python-jose` + bcrypt
 - **Gemini** — `google-generativeai` (model: `gemini-1.5-flash`)
 
-## 시작하기
+## Getting Started
 
 ```bash
-# 1. 가상환경 + 의존성
+# 1. Virtual environment + dependencies
 python -m venv .venv
-source .venv/bin/activate   # Windows는 .venv\Scripts\activate
+source .venv/bin/activate   # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# 2. 환경변수 설정
+# 2. Set environment variables
 cp .env.example .env
-# .env 에서 GEMINI_API_KEY, SECRET_KEY 채우기
+# Fill in GEMINI_API_KEY and SECRET_KEY in .env
 
-# 3. (선택) 시드 데이터 생성
+# 3. (Optional) Generate seed data
 python seed.py
-# 테스트 계정: test@example.com / test1234
+# Test account: test@example.com / test1234
 
-# 4. 개발 서버 실행
+# 4. Run the dev server
 python run.py
-# 또는: uvicorn app.main:app --reload
+# or: uvicorn app.main:app --reload
 ```
 
-- API 문서: http://localhost:8000/docs (Swagger)
+- API docs: http://localhost:8000/docs (Swagger)
 - ReDoc: http://localhost:8000/redoc
 
-## 폴더 구조
+## Project Structure
 
 ```
 dream_achiever/
 ├── app/
-│   ├── main.py              # FastAPI 진입점
-│   ├── config.py            # 환경설정
-│   ├── database.py          # SQLAlchemy 엔진/세션
-│   ├── models/              # ORM 모델 (User, Goal, DailyRecord)
-│   ├── schemas/             # Pydantic 스키마 (요청/응답)
+│   ├── main.py              # FastAPI entry point
+│   ├── config.py            # Configuration
+│   ├── database.py          # SQLAlchemy engine/session
+│   ├── models/              # ORM models (User, Goal, DailyRecord)
+│   ├── schemas/             # Pydantic schemas (request/response)
 │   ├── core/
 │   │   ├── security.py      # JWT, bcrypt
-│   │   └── gemini.py        # Gemini API 통합
+│   │   └── gemini.py        # Gemini API integration
 │   ├── services/
-│   │   └── analysis_service.py   # 분석/시각화 비즈니스 로직
+│   │   └── analysis_service.py   # Analysis/visualization business logic
 │   └── api/
 │       ├── deps.py          # get_current_user
-│       └── v1/              # 라우터 (auth, goals, records, analysis, chat)
-├── run.py                   # 개발 서버 실행
-├── seed.py                  # 더미 데이터 생성
+│       └── v1/              # routers (auth, goals, records, analysis, chat)
+├── run.py                   # Dev server entry point
+├── seed.py                  # Dummy data generator
 ├── requirements.txt
 └── .env.example
 ```
 
-## API 엔드포인트 요약 (플러터용 치트시트)
+## API Endpoint Summary (Flutter cheat sheet)
 
-모든 보호된 엔드포인트는 `Authorization: Bearer <token>` 헤더 필요.
+All protected endpoints require the `Authorization: Bearer <token>` header.
 
 ### 🔐 Auth
-| Method | Path | Body | 비고 |
+| Method | Path | Body | Notes |
 |---|---|---|---|
-| POST | `/api/v1/auth/register` | `{email, nickname, password}` | 회원가입 + 토큰 반환 |
-| POST | `/api/v1/auth/login` | form: `username`(=email), `password` | OAuth2 표준 form |
-| GET | `/api/v1/auth/me` | — | 내 정보 |
+| POST | `/api/v1/auth/register` | `{email, nickname, password}` | Sign up + return token |
+| POST | `/api/v1/auth/login` | form: `username`(=email), `password` | OAuth2 standard form |
+| GET | `/api/v1/auth/me` | — | My info |
 
 ### 🎯 Goals
-| Method | Path | 설명 |
+| Method | Path | Description |
 |---|---|---|
-| POST | `/api/v1/goals` | 목표 생성 (title, description, category, target_date) |
-| GET | `/api/v1/goals?status=active` | 내 목표 목록 |
-| GET | `/api/v1/goals/{id}` | 단건 조회 |
-| PATCH | `/api/v1/goals/{id}` | 부분 수정 (status 변경으로 완료 처리도 여기서) |
-| DELETE | `/api/v1/goals/{id}` | 삭제 |
+| POST | `/api/v1/goals` | Create a goal (title, description, category, target_date) |
+| GET | `/api/v1/goals?status=active` | List my goals |
+| GET | `/api/v1/goals/{id}` | Get one goal |
+| PATCH | `/api/v1/goals/{id}` | Partial update (marking as completed via status change also happens here) |
+| DELETE | `/api/v1/goals/{id}` | Delete |
 
 ### 📝 Daily Records
-| Method | Path | 설명 |
+| Method | Path | Description |
 |---|---|---|
-| POST | `/api/v1/records` | 오늘 기록 (record_date, mood_score 1~10, emotion_tags[], behaviors[], related_goal_ids[], achievement_score 0~100) |
-| GET | `/api/v1/records?start_date=&end_date=&limit=30` | 기간 조회 |
-| GET | `/api/v1/records/by-date/{YYYY-MM-DD}` | 특정 날짜 조회 |
-| PATCH | `/api/v1/records/{id}` | 수정 |
-| DELETE | `/api/v1/records/{id}` | 삭제 |
+| POST | `/api/v1/records` | Today's record (record_date, mood_score 1–10, emotion_tags[], behaviors[], related_goal_ids[], achievement_score 0–100) |
+| GET | `/api/v1/records?start_date=&end_date=&limit=30` | Query by date range |
+| GET | `/api/v1/records/by-date/{YYYY-MM-DD}` | Get a specific date |
+| PATCH | `/api/v1/records/{id}` | Update |
+| DELETE | `/api/v1/records/{id}` | Delete |
 
-> 같은 날짜에 두 개 못 만들게 unique constraint 걸려있음. 같은 날 다시 적으려면 PATCH.
+> A unique constraint prevents creating two records on the same date. To write again on the same day, use PATCH.
 
-### 📊 Analysis (그래프용)
-| Method | Path | 응답 핵심 |
+### 📊 Analysis (for graphs)
+| Method | Path | Key response |
 |---|---|---|
-| GET | `/api/v1/analysis/goals/{id}/progress` | `timeline[]` 시계열 → 라인차트 |
-| GET | `/api/v1/analysis/emotions/timeline?days=30` | 감정 시계열 + 태그 Top10 |
-| GET | `/api/v1/analysis/comparison?period_days=7` | 현재 N일 vs 직전 N일 + 자동 인사이트 |
-| GET | `/api/v1/analysis/growth` | 누적 통계 + streak |
+| GET | `/api/v1/analysis/goals/{id}/progress` | `timeline[]` time series → line chart |
+| GET | `/api/v1/analysis/emotions/timeline?days=30` | Emotion time series + top 10 tags |
+| GET | `/api/v1/analysis/comparison?period_days=7` | Current N days vs. previous N days + automatic insights |
+| GET | `/api/v1/analysis/growth` | Cumulative stats + streak |
 
 ### 💬 Chat (Gemini)
-| Method | Path | 설명 |
+| Method | Path | Description |
 |---|---|---|
-| POST | `/api/v1/chat/message` | `{message, include_recent_context}` → 친구 페르소나 답변 |
-| GET | `/api/v1/chat/analyze` | 최근 7일 분석 (summary, insights, suggestions) |
+| POST | `/api/v1/chat/message` | `{message, include_recent_context}` → friend-persona reply |
+| GET | `/api/v1/chat/analyze` | Last 7 days analysis (summary, insights, suggestions) |
 
-## 데이터 흐름 예시
+## Example Data Flow
 
-1. 사용자가 회원가입 → 토큰 받음
-2. 미래 목표 등록 (`POST /goals`)
-3. 매일 `POST /records`로 오늘 기록 (어느 목표와 관련 있는지 `related_goal_ids`에 담기)
-4. 플러터에서 그래프:
-   - 특정 목표 진행도 → `/analysis/goals/{id}/progress`
-   - 감정 추이 → `/analysis/emotions/timeline`
-   - "지난주보다 어땠지?" → `/analysis/comparison`
-5. 위로 받고 싶을 때 → `/chat/message` (자동으로 최근 기록 + 목표가 컨텍스트로 들어감)
+1. User signs up → receives a token
+2. Registers a future goal (`POST /goals`)
+3. Records today with `POST /records` each day (put related goal IDs in `related_goal_ids`)
+4. Graphs in Flutter:
+   - Progress on a specific goal → `/analysis/goals/{id}/progress`
+   - Emotion trend → `/analysis/emotions/timeline`
+   - "How was last week compared to the week before?" → `/analysis/comparison`
+5. When they want comfort → `/chat/message` (recent records + goals are automatically injected as context)
 
-## 운영 체크리스트
+## Production Checklist
 
-- [ ] `SECRET_KEY`를 충분히 긴 랜덤 문자열로 교체 (`openssl rand -hex 32`)
-- [ ] `DATABASE_URL`을 Postgres로 변경
-- [ ] `CORS_ORIGINS`를 실제 도메인으로 한정 (`["*"]` 금지)
-- [ ] `Base.metadata.create_all` 제거하고 Alembic 마이그레이션으로 전환
-- [ ] HTTPS 종단 (nginx/CloudFront 앞단)
-- [ ] Gemini 호출 실패 시 재시도/타임아웃 보강
-- [ ] 로깅 (structlog 등) 추가
+- [ ] Replace `SECRET_KEY` with a sufficiently long random string (`openssl rand -hex 32`)
+- [ ] Switch `DATABASE_URL` to Postgres
+- [ ] Restrict `CORS_ORIGINS` to your actual domain (no `["*"]`)
+- [ ] Remove `Base.metadata.create_all` and move to Alembic migrations
+- [ ] HTTPS termination (nginx/CloudFront in front)
+- [ ] Add retry/timeout handling for failed Gemini calls
+- [ ] Add logging (structlog, etc.)
